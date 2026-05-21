@@ -1,5 +1,6 @@
 package com.ccp.WorkBridge.user.service.auth;
 
+import com.ccp.WorkBridge.dto.CustomUserDetails;
 import com.ccp.WorkBridge.user.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;

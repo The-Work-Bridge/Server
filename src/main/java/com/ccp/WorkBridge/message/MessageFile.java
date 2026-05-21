@@ -3,14 +3,14 @@ package com.ccp.WorkBridge.message;
 import com.ccp.WorkBridge.shared.BaseEntity;
 import com.ccp.WorkBridge.file.FileEntity;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 @Entity
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
+@Getter
+@Setter
 @Table(name = "message_files")
 public class MessageFile extends BaseEntity {
 

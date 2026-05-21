@@ -51,6 +51,10 @@ public class Order extends BaseEntity {
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderReview> reviews = new ArrayList<>();
+
+    public boolean isParticipant(User user) {
+        return customer.equals(user) || freelancer.equals(user);
+    }
 }
 
 
