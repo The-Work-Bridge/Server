@@ -10,6 +10,7 @@ import com.ccp.WorkBridge.file.service.FileStorageService;
 import com.ccp.WorkBridge.user.User;
 import com.ccp.WorkBridge.user.dto.UpdateUserRequest;
 import com.ccp.WorkBridge.user.dto.UserResponse;
+import com.ccp.WorkBridge.user.dto.UserReviewDto;
 import com.ccp.WorkBridge.user.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -17,6 +18,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -69,5 +71,10 @@ public class UserController {
         String url = userService.confirmAvatar(key, customUserDetails.user().getId());
         Map<String, String> response = Map.of("downloadUrl", url);
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/reviews/{id}")
+    public List<UserReviewDto> getUserReviews(@PathVariable Long id) {
+        return userService.getUserReviews(id);
     }
 }

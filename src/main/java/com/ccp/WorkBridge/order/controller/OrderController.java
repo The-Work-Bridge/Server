@@ -2,6 +2,7 @@ package com.ccp.WorkBridge.order.controller;
 
 import com.ccp.WorkBridge.order.dto.CreateOrderRequest;
 import com.ccp.WorkBridge.dto.CustomUserDetails;
+import com.ccp.WorkBridge.order.dto.OrderCreateReviewDto;
 import com.ccp.WorkBridge.order.dto.OrderResponse;
 import com.ccp.WorkBridge.order.dto.OrderSearchCriteria;
 import com.ccp.WorkBridge.order.service.OrderService;
@@ -95,5 +96,13 @@ public class OrderController {
             Pageable pageable
     ) {
         return orderService.search(criteria, pageable);
+    }
+
+    @PostMapping("/review")
+    public void createReview(
+            @RequestBody OrderCreateReviewDto request,
+            @AuthenticationPrincipal CustomUserDetails userDetails
+    ) {
+        orderService.leftOrderReview(userDetails.user().getId(), request);
     }
 }

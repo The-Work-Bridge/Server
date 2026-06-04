@@ -1,5 +1,7 @@
 package com.ccp.WorkBridge.order.service;
 
+import com.ccp.WorkBridge.order.OrderReview;
+import com.ccp.WorkBridge.order.dto.OrderCreateReviewDto;
 import com.ccp.WorkBridge.order.dto.OrderResponse;
 import com.ccp.WorkBridge.order.OrderSpecification;
 import com.ccp.WorkBridge.order.dto.CreateOrderRequest;
@@ -8,12 +10,14 @@ import com.ccp.WorkBridge.enums.OrderType;
 import com.ccp.WorkBridge.order.Order;
 import com.ccp.WorkBridge.order.OrderSkill;
 import com.ccp.WorkBridge.order.dto.OrderSearchCriteria;
+import com.ccp.WorkBridge.order.repo.OrderReviewRepository;
 import com.ccp.WorkBridge.payment.service.OrderPaymentService;
 import com.ccp.WorkBridge.shared.exceptions.DataNotFoundException;
 import com.ccp.WorkBridge.order.repo.OrderRepository;
 import com.ccp.WorkBridge.skill.repo.SkillRepository;
 import com.ccp.WorkBridge.skill.Skill;
 import com.ccp.WorkBridge.user.User;
+import com.ccp.WorkBridge.user.service.UserService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,6 +25,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -32,7 +37,8 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final SkillRepository skillRepository;
     private final OrderPaymentService orderPaymentService;
-
+    private final UserService userService;
+    private final OrderReviewRepository orderReviewRepository;
     public Order createOrder(CreateOrderRequest request, User currentUser) {
         Order order = new Order();
         order.setTitle(request.title());
@@ -112,5 +118,38 @@ public class OrderService {
                         pageable
                 )
                 .map(OrderResponse::toResponse);
+    }
+
+    public OrderReview leftOrderReview(Long userId, OrderCreateReviewDto review){
+        Order order = orderRepository.getOrderById(review.orderId());
+        if (order.getStatus() != OrderStatus.COMPLETED) {
+            throw new IllegalStateException("You can only leave a review for completed orders");
+        }
+
+        User customer = order.getCustomer();
+        User freelancer = order.getFreelancer();
+
+        List<OrderReview> reviews = order.getReviews();
+
+        for(OrderReview r : reviews){
+            if(r.getAuthor().getId().equals(userId)){
+                throw new IllegalStateException("You have already left a review for this order");
+            }
+        }
+        OrderReview orderReview = new OrderReview();
+
+        if(customer.getId().equals(userId)){
+            orderReview.setAuthor(customer);
+            orderReview.setRecipient(freelancer);
+            Set<OrderSkill> skills = order.getOrderSkills();
+            userService.evaluateUserSkills(skills, review.rating(), freelancer.getId());
+        }else{
+            orderReview.setAuthor(freelancer);
+            orderReview.setRecipient(customer);
+        }
+        orderReview.setRating(review.rating());
+        orderReview.setComment(review.comment());
+        orderReview.setOrder(order);
+        return orderReviewRepository.save(orderReview);
     }
 }

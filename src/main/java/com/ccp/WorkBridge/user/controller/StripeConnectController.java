@@ -112,12 +112,12 @@ public class StripeConnectController {
      * Handles redirect when user clicks "Refresh" during Stripe onboarding.
      * Indicates that user has not completed onboarding but can return later.
      * 
-     * @return response with refresh status message
+     * @return response with refresh status comment
      */
     @GetMapping("/refresh")
     public ResponseEntity<Map<String, String>> refreshOnboarding() {
         return ResponseEntity.ok(Map.of(
-            "message", "Refresh successful. Please continue with onboarding.",
+            "comment", "Refresh successful. Please continue with onboarding.",
             "status", "refresh"
         ));
     }
@@ -126,12 +126,12 @@ public class StripeConnectController {
      * Handles redirect when user successfully completes Stripe Connect onboarding.
      * Frontend should automatically call /sync endpoint after receiving this response.
      * 
-     * @return response with completion status message
+     * @return response with completion status comment
      */
     @GetMapping("/return")
     public ResponseEntity<Map<String, String>> returnFromOnboarding() {
         return ResponseEntity.ok(Map.of(
-            "message", "Onboarding completed successfully.",
+            "comment", "Onboarding completed successfully.",
             "status", "completed"
         ));
     }
