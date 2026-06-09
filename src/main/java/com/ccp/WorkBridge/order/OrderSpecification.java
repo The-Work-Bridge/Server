@@ -64,6 +64,12 @@ public class OrderSpecification {
                 query.groupBy(root.get("id"));
                 query.having(cb.equal(cb.countDistinct(skillJoin.get("skill").get("id")), criteria.getSkills().size()));
             }
+            if (criteria.getCustomerId() != null) {
+                predicates.add(cb.equal(root.get("customer").get("id"), criteria.getCustomerId()));
+            }
+            if (criteria.getFreelancerId() != null) {
+                predicates.add(cb.equal(root.get("freelancer").get("id"), criteria.getFreelancerId()));
+            }
             return cb.and(predicates.toArray(new Predicate[0]));
         };
     }

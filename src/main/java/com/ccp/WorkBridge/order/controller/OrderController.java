@@ -105,4 +105,17 @@ public class OrderController {
     ) {
         orderService.leftOrderReview(userDetails.user().getId(), request);
     }
+
+    /**
+     * Gets an order by its unique identifier.
+     *
+     * @param orderId the unique identifier of the order
+     * @return the OrderResponse containing order details
+     */
+    @GetMapping("/{orderId}")
+    public OrderResponse getOrderById(@PathVariable Long orderId) {
+        return orderService.getOrderById(orderId);
+    }
+
+
 }

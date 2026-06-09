@@ -5,6 +5,7 @@ import com.ccp.WorkBridge.dto.GenerateUploadUrlRequest;
 import com.ccp.WorkBridge.dto.PresignedUploadResponse;
 import com.ccp.WorkBridge.enums.FileType;
 import com.ccp.WorkBridge.file.FileEntity;
+import com.ccp.WorkBridge.file.dto.FileDto;
 import com.ccp.WorkBridge.file.service.FileService;
 import com.ccp.WorkBridge.file.service.FileStorageService;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -27,12 +28,13 @@ public class FileController {
 
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<String> uploadFile(
-            @Parameter(description = "File to upload")
-            @RequestPart("file") MultipartFile file) {
+    public ResponseEntity<String> uploadFile( // 👈 Змінено на <String>
+                                              @Parameter(description = "File to upload")
+                                              @RequestPart("file") MultipartFile file,
+                                              @AuthenticationPrincipal CustomUserDetails userDetails) {
 
-        String key = storageService.upload(file);
-        return ResponseEntity.ok(key);
+        FileEntity entity = fileService.upload(file, userDetails.user(), FileType.ATTACHMENT);
+        return ResponseEntity.ok(entity.getStorageKey()); // 👈 Повертаємо тільки унікальний ключ
     }
 
     @ResponseStatus(HttpStatus.OK)
@@ -56,8 +58,18 @@ public class FileController {
 
     @ResponseStatus(HttpStatus.OK)
     @PostMapping("/confirm-upload")
-    public FileEntity confirmUpload(@RequestParam String key) {
-        return fileService.confirmUpload(key);
+    public ResponseEntity<FileDto> confirmUpload(@RequestParam String key) {
+        FileEntity fileEntity = fileService.confirmUpload(key);
+        FileDto dto = new FileDto(
+                fileEntity.getId(),
+                storageService.generateDownloadUrl(fileEntity.getStorageKey()),
+                fileEntity.getStorageKey(),
+                fileEntity.getSizeBytes(),
+                fileEntity.getOriginalName(),
+                fileEntity.getMimeType()
+        );
+
+        return ResponseEntity.ok(dto);
     }
 
     @GetMapping("/download-url")

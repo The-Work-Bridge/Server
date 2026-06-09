@@ -64,9 +64,9 @@ public class OrderPaymentService {
         OrderPayment payment = paymentRepository.findByExternalPaymentId(externalPaymentId)
                 .orElseThrow(() -> new DataNotFoundException("Payment not found"));
 
-        if (payment.getStatus() != PaymentStatus.INITIATED) {
+        if (payment.getStatus() != PaymentStatus.INITIATED && payment.getStatus() != PaymentStatus.HOLD) {
             throw new IllegalStateException(
-                    "Payment must be INITIATED to capture. Current: " + payment.getStatus()
+                    "Payment must be INITIATED or HOLD to capture. Current: " + payment.getStatus()
             );
         }
         log.info("Capturing payment {}", externalPaymentId);

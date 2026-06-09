@@ -22,9 +22,12 @@ public class MessageMapper {
                 .orElse(Collections.emptyList())
                 .stream()
                 .map(mf -> new FileDto(
+                        mf.getFile().getId(),
                         storageService.generateDownloadUrl(mf.getFile().getStorageKey()),
                         mf.getFile().getStorageKey(),
-                        mf.getFile().getSizeBytes()
+                        mf.getFile().getSizeBytes(),
+                        mf.getFile().getOriginalName(),
+                        mf.getFile().getMimeType()
                 ))
                 .toList();
 
@@ -33,9 +36,7 @@ public class MessageMapper {
                 message.getOrder().getId(),
                 message.getSender().getFullName(),
                 message.getContent(),
-
                 files,
-
                 message.getCreatedAt()
         );
     }

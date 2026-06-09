@@ -34,6 +34,9 @@ public class OrderSearchCriteria {
 
     private List<SkillFilter> skills;
 
+    private Long customerId;
+    private Long freelancerId;
+
     public record SkillFilter(
             Long skillId,
             Integer minLevel,

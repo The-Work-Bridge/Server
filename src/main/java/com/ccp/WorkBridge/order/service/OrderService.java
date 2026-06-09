@@ -111,6 +111,12 @@ public class OrderService {
         log.info("Order {} completed and payment transferred to freelancer", orderId);
     }
 
+    public OrderResponse getOrderById(Long orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new DataNotFoundException("Order not found"));
+        return OrderResponse.toResponse(order);
+    }
+
     public Page<OrderResponse> search(OrderSearchCriteria criteria, Pageable pageable) {
 
         return orderRepository.findAll(

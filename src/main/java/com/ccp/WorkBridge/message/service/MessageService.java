@@ -1,7 +1,6 @@
 package com.ccp.WorkBridge.message.service;
 
 import com.ccp.WorkBridge.file.FileEntity;
-import com.ccp.WorkBridge.file.dto.FileDto;
 import com.ccp.WorkBridge.file.repo.FileRepository;
 import com.ccp.WorkBridge.message.Message;
 import com.ccp.WorkBridge.message.MessageFile;
@@ -18,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -31,6 +31,7 @@ public class MessageService {
     private final MessageMapper messageMapper;
     private final MessageFileRepository messageFileRepository;
 
+    @Transactional
     public MessageResponse createMessage(Long orderId, Long senderId , SendMessageRequest request) {
 
         Order order = orderRepository.findById(orderId)
@@ -38,7 +39,6 @@ public class MessageService {
 
         User sender = userRepository.findById(senderId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
-
 
         Message message = messageRepository.save(Message.builder()
                 .order(order)
@@ -56,8 +56,8 @@ public class MessageService {
                         mf.setFile(file);
                         return mf;
                     }).toList();
-
-            messageFileRepository.saveAll(messageFiles);
+            messageFiles = messageFileRepository.saveAll(messageFiles);
+            message.setFiles(messageFiles);
         }
 
         return messageMapper.toDto(message);
@@ -73,4 +73,3 @@ public class MessageService {
                 .map(messageMapper::toDto);
     }
 }
-

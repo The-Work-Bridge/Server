@@ -79,7 +79,7 @@ public class FileStorageService {
 
         PutObjectPresignRequest presignRequest =
                 PutObjectPresignRequest.builder()
-                        .signatureDuration(Duration.ofMinutes(10))
+                        .signatureDuration(Duration.ofHours(10))
                         .putObjectRequest(putObjectRequest)
                         .build();
 
